@@ -1,0 +1,909 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.BattleMap",
+    "label": "Create table \"BattleMap\"",
+    "summary": "Creates table \"BattleMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BattleMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BattleMap\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BattleMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BattleMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BattleMap\"",
+        "sql": "CREATE TABLE \"public\".\"BattleMap\" (\n  \"backgroundImageUrl\" text,\n  \"bgOpacity\" float8 DEFAULT 1 NOT NULL,\n  \"campaignId\" text NOT NULL,\n  \"height\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"tilesJson\" json,\n  \"width\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BattleMap\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BattleMap\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BattleMap\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Campaign",
+    "label": "Create table \"Campaign\"",
+    "summary": "Creates table \"Campaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Campaign\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Campaign\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Campaign\"",
+        "sql": "CREATE TABLE \"public\".\"Campaign\" (\n  \"actionQueueJson\" json,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"customRulesText\" text,\n  \"id\" text NOT NULL,\n  \"isLocked\" bool DEFAULT false NOT NULL,\n  \"maxPlayers\" int4 DEFAULT 4 NOT NULL,\n  \"phase\" text DEFAULT 'LOBBY' NOT NULL,\n  \"rollingSummary\" text,\n  \"roomCode\" text NOT NULL,\n  \"stateVersion\" int4 DEFAULT 1 NOT NULL,\n  \"storyArcJson\" json,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Campaign\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Campaign\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Campaign\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CampaignLoreChunk",
+    "label": "Create table \"CampaignLoreChunk\"",
+    "summary": "Creates table \"CampaignLoreChunk\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CampaignLoreChunk"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CampaignLoreChunk\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CampaignLoreChunk\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CampaignLoreChunk\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CampaignLoreChunk\"",
+        "sql": "CREATE TABLE \"public\".\"CampaignLoreChunk\" (\n  \"campaignId\" text NOT NULL,\n  \"content\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"keywords\" text[] NOT NULL,\n  \"title\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"CampaignLoreChunk_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CampaignLoreChunk\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CampaignLoreChunk\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CampaignLoreChunk\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CombatState",
+    "label": "Create table \"CombatState\"",
+    "summary": "Creates table \"CombatState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CombatState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CombatState\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CombatState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CombatState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CombatState\"",
+        "sql": "CREATE TABLE \"public\".\"CombatState\" (\n  \"campaignId\" text NOT NULL,\n  \"combatantsJson\" json,\n  \"id\" text NOT NULL,\n  \"isActive\" bool DEFAULT false NOT NULL,\n  \"roundNumber\" int4 DEFAULT 1 NOT NULL,\n  \"turnIndex\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CombatState\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CombatState\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CombatState\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MessageLog",
+    "label": "Create table \"MessageLog\"",
+    "summary": "Creates table \"MessageLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MessageLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MessageLog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MessageLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MessageLog\"",
+        "sql": "CREATE TABLE \"public\".\"MessageLog\" (\n  \"campaignId\" text NOT NULL,\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"senderName\" text NOT NULL,\n  \"senderType\" text NOT NULL,\n  \"seq\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MessageLog\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MessageLog\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PlayerCharacter",
+    "label": "Create table \"PlayerCharacter\"",
+    "summary": "Creates table \"PlayerCharacter\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlayerCharacter"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlayerCharacter\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlayerCharacter\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PlayerCharacter\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlayerCharacter\"",
+        "sql": "CREATE TABLE \"public\".\"PlayerCharacter\" (\n  \"attacksJson\" json,\n  \"campaignId\" text NOT NULL,\n  \"deathSavesJson\" json,\n  \"id\" text NOT NULL,\n  \"inventoryJson\" json,\n  \"isHost\" bool DEFAULT false NOT NULL,\n  \"playerName\" text NOT NULL,\n  \"playerToken\" text NOT NULL,\n  \"skillsJson\" json,\n  \"spellSlotsJson\" json,\n  \"statsJson\" json,\n  \"tokenX\" int4 DEFAULT 0 NOT NULL,\n  \"tokenY\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlayerCharacter\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PlayerCharacter\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PlayerCharacter\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.BattleMap.BattleMap_campaignId_key",
+    "label": "Add unique constraint on \"BattleMap\" (campaignId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BattleMap_campaignId_key",
+        "table": "BattleMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BattleMap_campaignId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BattleMap_campaignId_key",
+          "public",
+          "\"public\".\"BattleMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BattleMap_campaignId_key\" on \"BattleMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BattleMap_campaignId_key\"",
+        "sql": "ALTER TABLE \"public\".\"BattleMap\" ADD CONSTRAINT \"BattleMap_campaignId_key\" UNIQUE (\"campaignId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BattleMap_campaignId_key\" exists on (campaignId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BattleMap_campaignId_key",
+          "public",
+          "\"public\".\"BattleMap\"",
+          "u",
+          "[\"campaignId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Campaign.Campaign_roomCode_key",
+    "label": "Add unique constraint on \"Campaign\" (roomCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Campaign_roomCode_key",
+        "table": "Campaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Campaign_roomCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Campaign_roomCode_key",
+          "public",
+          "\"public\".\"Campaign\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Campaign_roomCode_key\" on \"Campaign\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Campaign_roomCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"Campaign\" ADD CONSTRAINT \"Campaign_roomCode_key\" UNIQUE (\"roomCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Campaign_roomCode_key\" exists on (roomCode)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Campaign_roomCode_key",
+          "public",
+          "\"public\".\"Campaign\"",
+          "u",
+          "[\"roomCode\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CombatState.CombatState_campaignId_key",
+    "label": "Add unique constraint on \"CombatState\" (campaignId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CombatState_campaignId_key",
+        "table": "CombatState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CombatState_campaignId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CombatState_campaignId_key",
+          "public",
+          "\"public\".\"CombatState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CombatState_campaignId_key\" on \"CombatState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CombatState_campaignId_key\"",
+        "sql": "ALTER TABLE \"public\".\"CombatState\" ADD CONSTRAINT \"CombatState_campaignId_key\" UNIQUE (\"campaignId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CombatState_campaignId_key\" exists on (campaignId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CombatState_campaignId_key",
+          "public",
+          "\"public\".\"CombatState\"",
+          "u",
+          "[\"campaignId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CampaignLoreChunk.CampaignLoreChunk_campaignId_idx_3aacd648",
+    "label": "Create index \"CampaignLoreChunk_campaignId_idx_3aacd648\" on \"CampaignLoreChunk\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CampaignLoreChunk_campaignId_idx_3aacd648",
+        "table": "CampaignLoreChunk"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CampaignLoreChunk_campaignId_idx_3aacd648\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CampaignLoreChunk_campaignId_idx_3aacd648\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CampaignLoreChunk_campaignId_idx_3aacd648\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CampaignLoreChunk_campaignId_idx_3aacd648\"",
+        "sql": "CREATE INDEX \"CampaignLoreChunk_campaignId_idx_3aacd648\" ON \"public\".\"CampaignLoreChunk\" (\"campaignId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CampaignLoreChunk_campaignId_idx_3aacd648\" exists on \"CampaignLoreChunk\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CampaignLoreChunk_campaignId_idx_3aacd648\"",
+          "i",
+          "I",
+          "\"public\".\"CampaignLoreChunk\"",
+          "btree",
+          "[\"campaignId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MessageLog.MessageLog_campaignId_idx_3aacd648",
+    "label": "Create index \"MessageLog_campaignId_idx_3aacd648\" on \"MessageLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MessageLog_campaignId_idx_3aacd648",
+        "table": "MessageLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MessageLog_campaignId_idx_3aacd648\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog_campaignId_idx_3aacd648\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MessageLog_campaignId_idx_3aacd648\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MessageLog_campaignId_idx_3aacd648\"",
+        "sql": "CREATE INDEX \"MessageLog_campaignId_idx_3aacd648\" ON \"public\".\"MessageLog\" (\"campaignId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MessageLog_campaignId_idx_3aacd648\" exists on \"MessageLog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog_campaignId_idx_3aacd648\"",
+          "i",
+          "I",
+          "\"public\".\"MessageLog\"",
+          "btree",
+          "[\"campaignId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MessageLog.MessageLog_campaignId_seq_idx_033ca9a0",
+    "label": "Create index \"MessageLog_campaignId_seq_idx_033ca9a0\" on \"MessageLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MessageLog_campaignId_seq_idx_033ca9a0",
+        "table": "MessageLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MessageLog_campaignId_seq_idx_033ca9a0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog_campaignId_seq_idx_033ca9a0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MessageLog_campaignId_seq_idx_033ca9a0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MessageLog_campaignId_seq_idx_033ca9a0\"",
+        "sql": "CREATE INDEX \"MessageLog_campaignId_seq_idx_033ca9a0\" ON \"public\".\"MessageLog\" (\"campaignId\", \"seq\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MessageLog_campaignId_seq_idx_033ca9a0\" exists on \"MessageLog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MessageLog_campaignId_seq_idx_033ca9a0\"",
+          "i",
+          "I",
+          "\"public\".\"MessageLog\"",
+          "btree",
+          "[\"campaignId\",\"seq\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlayerCharacter.PlayerCharacter_campaignId_idx_3aacd648",
+    "label": "Create index \"PlayerCharacter_campaignId_idx_3aacd648\" on \"PlayerCharacter\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlayerCharacter_campaignId_idx_3aacd648",
+        "table": "PlayerCharacter"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlayerCharacter_campaignId_idx_3aacd648\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlayerCharacter_campaignId_idx_3aacd648\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlayerCharacter_campaignId_idx_3aacd648\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlayerCharacter_campaignId_idx_3aacd648\"",
+        "sql": "CREATE INDEX \"PlayerCharacter_campaignId_idx_3aacd648\" ON \"public\".\"PlayerCharacter\" (\"campaignId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlayerCharacter_campaignId_idx_3aacd648\" exists on \"PlayerCharacter\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlayerCharacter_campaignId_idx_3aacd648\"",
+          "i",
+          "I",
+          "\"public\".\"PlayerCharacter\"",
+          "btree",
+          "[\"campaignId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BattleMap.BattleMap_campaignId_fkey",
+    "label": "Add foreign key \"BattleMap_campaignId_fkey\" on \"BattleMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BattleMap_campaignId_fkey",
+        "table": "BattleMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BattleMap_campaignId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BattleMap_campaignId_fkey",
+          "public",
+          "\"public\".\"BattleMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BattleMap_campaignId_fkey\" on \"BattleMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BattleMap_campaignId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BattleMap\"\nADD CONSTRAINT \"BattleMap_campaignId_fkey\"\nFOREIGN KEY (\"campaignId\")\nREFERENCES \"public\".\"Campaign\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BattleMap_campaignId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BattleMap_campaignId_fkey",
+          "public",
+          "\"public\".\"BattleMap\"",
+          "f",
+          "[\"campaignId\"]",
+          "\"public\".\"Campaign\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CampaignLoreChunk.CampaignLoreChunk_campaignId_fkey",
+    "label": "Add foreign key \"CampaignLoreChunk_campaignId_fkey\" on \"CampaignLoreChunk\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CampaignLoreChunk_campaignId_fkey",
+        "table": "CampaignLoreChunk"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CampaignLoreChunk_campaignId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CampaignLoreChunk_campaignId_fkey",
+          "public",
+          "\"public\".\"CampaignLoreChunk\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CampaignLoreChunk_campaignId_fkey\" on \"CampaignLoreChunk\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CampaignLoreChunk_campaignId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CampaignLoreChunk\"\nADD CONSTRAINT \"CampaignLoreChunk_campaignId_fkey\"\nFOREIGN KEY (\"campaignId\")\nREFERENCES \"public\".\"Campaign\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CampaignLoreChunk_campaignId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CampaignLoreChunk_campaignId_fkey",
+          "public",
+          "\"public\".\"CampaignLoreChunk\"",
+          "f",
+          "[\"campaignId\"]",
+          "\"public\".\"Campaign\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CombatState.CombatState_campaignId_fkey",
+    "label": "Add foreign key \"CombatState_campaignId_fkey\" on \"CombatState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CombatState_campaignId_fkey",
+        "table": "CombatState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CombatState_campaignId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CombatState_campaignId_fkey",
+          "public",
+          "\"public\".\"CombatState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CombatState_campaignId_fkey\" on \"CombatState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CombatState_campaignId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CombatState\"\nADD CONSTRAINT \"CombatState_campaignId_fkey\"\nFOREIGN KEY (\"campaignId\")\nREFERENCES \"public\".\"Campaign\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CombatState_campaignId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CombatState_campaignId_fkey",
+          "public",
+          "\"public\".\"CombatState\"",
+          "f",
+          "[\"campaignId\"]",
+          "\"public\".\"Campaign\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MessageLog.MessageLog_campaignId_fkey",
+    "label": "Add foreign key \"MessageLog_campaignId_fkey\" on \"MessageLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MessageLog_campaignId_fkey",
+        "table": "MessageLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MessageLog_campaignId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MessageLog_campaignId_fkey",
+          "public",
+          "\"public\".\"MessageLog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MessageLog_campaignId_fkey\" on \"MessageLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MessageLog_campaignId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MessageLog\"\nADD CONSTRAINT \"MessageLog_campaignId_fkey\"\nFOREIGN KEY (\"campaignId\")\nREFERENCES \"public\".\"Campaign\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MessageLog_campaignId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MessageLog_campaignId_fkey",
+          "public",
+          "\"public\".\"MessageLog\"",
+          "f",
+          "[\"campaignId\"]",
+          "\"public\".\"Campaign\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlayerCharacter.PlayerCharacter_campaignId_fkey",
+    "label": "Add foreign key \"PlayerCharacter_campaignId_fkey\" on \"PlayerCharacter\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlayerCharacter_campaignId_fkey",
+        "table": "PlayerCharacter"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlayerCharacter_campaignId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlayerCharacter_campaignId_fkey",
+          "public",
+          "\"public\".\"PlayerCharacter\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlayerCharacter_campaignId_fkey\" on \"PlayerCharacter\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlayerCharacter_campaignId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlayerCharacter\"\nADD CONSTRAINT \"PlayerCharacter_campaignId_fkey\"\nFOREIGN KEY (\"campaignId\")\nREFERENCES \"public\".\"Campaign\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlayerCharacter_campaignId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlayerCharacter_campaignId_fkey",
+          "public",
+          "\"public\".\"PlayerCharacter\"",
+          "f",
+          "[\"campaignId\"]",
+          "\"public\".\"Campaign\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

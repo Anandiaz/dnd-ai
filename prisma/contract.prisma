@@ -1,0 +1,88 @@
+// use prisma-8
+
+model Campaign {
+  id              String   @id @onCreate(cuid(2))
+  roomCode        String   @unique
+  title           String
+  storyArcJson    Json?
+  customRulesText String?
+  phase           String   @default("LOBBY")
+  isLocked        Boolean  @default(false)
+  maxPlayers      Int      @default(4)
+  stateVersion    Int      @default(1)
+  rollingSummary  String?
+  actionQueueJson Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @onCreate(now()) @onUpdate(now())
+
+  loreChunks  CampaignLoreChunk[]
+  players     PlayerCharacter[]
+  battleMap   BattleMap?
+  combatState CombatState?
+  messages    MessageLog[]
+}
+
+model CampaignLoreChunk {
+  id         String   @id @onCreate(cuid(2))
+  campaignId String
+  title      String
+  keywords   String[]
+  content    String
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model PlayerCharacter {
+  id             String  @id @onCreate(cuid(2))
+  campaignId     String
+  playerToken    String
+  playerName     String
+  isHost         Boolean @default(false)
+  statsJson      Json?
+  skillsJson     Json?
+  attacksJson    Json?
+  inventoryJson  Json?
+  spellSlotsJson Json?
+  deathSavesJson Json?
+  tokenX         Int     @default(0)
+  tokenY         Int     @default(0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model BattleMap {
+  id                 String  @id @onCreate(cuid(2))
+  campaignId         String  @unique
+  width              Int
+  height             Int
+  tilesJson          Json?
+  backgroundImageUrl String?
+  bgOpacity          Float   @default(1.0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model CombatState {
+  id             String  @id @onCreate(cuid(2))
+  campaignId     String  @unique
+  isActive       Boolean @default(false)
+  roundNumber    Int     @default(1)
+  turnIndex      Int     @default(0)
+  combatantsJson Json?
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model MessageLog {
+  id         String   @id @onCreate(cuid(2))
+  campaignId String
+  seq        Int
+  senderType String
+  senderName String
+  content    String
+  createdAt  DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, seq])
+}
